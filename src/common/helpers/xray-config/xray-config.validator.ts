@@ -70,9 +70,11 @@ export class XRayConfig {
     private inbounds: InboundConfig[] = [];
     private inboundsByTag: Record<string, InboundConfig> = {};
 
-    constructor(configInput: TCtrXRayConfig) {
+    constructor(configInput: TCtrXRayConfig, options: { validate?: boolean } = {}) {
         this.config = this.parseConfig(configInput);
-        this.validate();
+        if (options.validate !== false) {
+            this.validate();
+        }
         this.indexInbounds();
     }
 
@@ -508,4 +510,14 @@ export class XRayConfig {
 
         return port;
     }
+}
+
+// A profile with a `mihomo` block runs on the Mihomo core, so the Xray schema check does not apply.
+export function isMihomoProfileConfig(config: unknown): boolean {
+    return typeof config === 'object' && config !== null && 'mihomo' in config;
+}
+
+// Use for stored profile configs: the Xray check is skipped for Mihomo profiles.
+export function forProfileConfig(config: TCtrXRayConfig): XRayConfig {
+    return new XRayConfig(config, { validate: !isMihomoProfileConfig(config) });
 }

@@ -4,7 +4,7 @@ import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
 import { Injectable, Logger } from '@nestjs/common';
 import { QueryBus } from '@nestjs/cqrs';
 
-import { XRayConfig } from '@common/helpers/xray-config';
+import { forProfileConfig, isMihomoProfileConfig } from '@common/helpers/xray-config';
 import { IResolvedConfigInput, resolveConfigInput } from './config-profile-yaml';
 import { RawCacheService } from '@common/raw-cache';
 import { fail, ok, TResult } from '@common/types';
@@ -40,7 +40,7 @@ export class ConfigProfileService {
             const configProfiles = await this.configProfileRepository.getAllConfigProfiles();
 
             for (const configProfile of configProfiles) {
-                configProfile.config = new XRayConfig(
+                configProfile.config = forProfileConfig(
                     configProfile.config as object,
                 ).getSortedConfig();
             }
@@ -64,7 +64,7 @@ export class ConfigProfileService {
                 return fail(ERRORS.CONFIG_PROFILE_NOT_FOUND);
             }
 
-            configProfile.config = new XRayConfig(configProfile.config as object).getSortedConfig();
+            configProfile.config = forProfileConfig(configProfile.config as object).getSortedConfig();
 
             return ok(new GetConfigProfileByUuidResponseModel(configProfile));
         } catch (error) {
@@ -94,7 +94,7 @@ export class ConfigProfileService {
                 snippetsMap.set(snippet.name, snippet.snippet);
             }
 
-            const config = new XRayConfig(configProfile.config as object);
+            const config = forProfileConfig(configProfile.config as object);
             config.replaceSnippets(snippetsMap);
 
             configProfile.config = config.getSortedConfig();
@@ -154,7 +154,7 @@ export class ConfigProfileService {
                 return fail(ERRORS.RESERVED_CONFIG_PROFILE_NAME);
             }
 
-            const validatedConfig = new XRayConfig(input.config);
+            const validatedConfig = forProfileConfig(input.config);
             const sortedConfig = validatedConfig.getSortedConfig();
 
             const profileEntity = new ConfigProfileEntity({
@@ -290,11 +290,13 @@ export class ConfigProfileService {
         if (input) {
             const existingInbounds = existingConfigProfile.inbounds;
 
-            const validatedConfig = new XRayConfig(input.config);
+            const validatedConfig = forProfileConfig(input.config);
 
             validatedConfig.cleanInboundClients(false);
             validatedConfig.fixIncorrectServerNames();
-            validatedConfig.validateOutbounds();
+            if (!isMihomoProfileConfig(input.config)) {
+                validatedConfig.validateOutbounds();
+            }
 
             const sortedConfig = validatedConfig.getSortedConfig();
             const inbounds = validatedConfig.getAllInbounds();

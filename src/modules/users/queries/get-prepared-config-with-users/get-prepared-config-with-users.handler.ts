@@ -3,7 +3,7 @@ import { IQueryHandler, QueryBus, QueryHandler } from '@nestjs/cqrs';
 
 import { HashedSet } from '@remnawave/hashed-set';
 
-import { XRayConfig } from '@common/helpers/xray-config/xray-config.validator';
+import { forProfileConfig, XRayConfig } from '@common/helpers/xray-config/xray-config.validator';
 import { fail, ok, TResult } from '@common/types';
 import { ERRORS } from '@libs/contracts/constants';
 
@@ -52,7 +52,7 @@ export class GetPreparedConfigWithUsersHandler implements IQueryHandler<
 
             const activeInboundsTags = new Set(activeInbounds.map((inbound) => inbound.tag));
 
-            config = new XRayConfig(configProfile.response.config as object);
+            config = forProfileConfig(configProfile.response.config as object);
 
             config.cleanInboundClients(true);
 
