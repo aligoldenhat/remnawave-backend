@@ -425,6 +425,8 @@ model ConfigProfiles {
   name         String   @unique @map("name")
   tags         String[] @default([]) @map("tags")
   config       Json     @map("config")
+  // YAML source the config was built from. Null when the profile was saved as JSON.
+  configYaml   String?  @map("config_yaml")
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at")

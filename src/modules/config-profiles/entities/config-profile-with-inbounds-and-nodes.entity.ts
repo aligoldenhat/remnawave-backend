@@ -9,6 +9,7 @@ export class ConfigProfileWithInboundsAndNodesEntity implements ConfigProfiles {
     public name: string;
     public tags: string[];
     public config: string | number | boolean | JsonObject | JsonArray | null | object;
+    public configYaml: string | null;
 
     public inbounds: ConfigProfileInboundEntity[];
     public nodes: {

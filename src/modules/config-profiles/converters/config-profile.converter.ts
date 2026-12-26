@@ -17,6 +17,7 @@ const entityToModel = (entity: ConfigProfileEntity): ConfigProfiles => {
         name: entity.name,
         tags: entity.tags,
         config: entity.config,
+        configYaml: entity.configYaml,
         createdAt: entity.createdAt,
         updatedAt: entity.updatedAt,
     };

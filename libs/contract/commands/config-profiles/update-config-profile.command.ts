@@ -27,6 +27,7 @@ export namespace UpdateConfigProfileCommand {
             )
             .optional(),
         config: z.looseObject({}).optional(),
+        configYaml: z.string().max(1_048_576).optional(),
     });
 
     export const ResponseSchema = z.object({

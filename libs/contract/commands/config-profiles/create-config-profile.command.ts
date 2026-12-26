@@ -24,7 +24,8 @@ export namespace CreateConfigProfileCommand {
                 /^[A-Za-z0-9_\s-]+$/,
                 'Name can only contain letters, numbers, underscores, dashes and spaces',
             ),
-        config: z.looseObject({}),
+        config: z.looseObject({}).optional(),
+        configYaml: z.string().max(1_048_576).optional(),
     });
 
     export const ResponseSchema = z.object({

@@ -20,6 +20,7 @@
     "dev:worker": "NODE_ENV=development INSTANCE_TYPE=processor rspack --watch --mode development",
     "dev:scheduler": "NODE_ENV=development INSTANCE_TYPE=scheduler rspack --watch --mode development",
     "build": "NODE_ENV=production rspack build",
+    "test:unit": "node scripts/test-unit.mjs",
     "build:seed": "NODE_ENV=production BUILD_SEED=1 rspack build",
     "migrate:dev": "prisma migrate dev",
     "migrate:generate": "prisma generate",

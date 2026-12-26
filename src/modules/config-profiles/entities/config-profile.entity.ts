@@ -6,6 +6,7 @@ export class ConfigProfileEntity implements ConfigProfiles {
     public name: string;
     public tags: string[];
     public config: object;
+    public configYaml: string | null;
 
     public createdAt: Date;
     public updatedAt: Date;

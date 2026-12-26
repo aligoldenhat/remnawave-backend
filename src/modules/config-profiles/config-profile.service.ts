@@ -5,6 +5,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { QueryBus } from '@nestjs/cqrs';
 
 import { XRayConfig } from '@common/helpers/xray-config';
+import { IResolvedConfigInput, resolveConfigInput } from './config-profile-yaml';
 import { RawCacheService } from '@common/raw-cache';
 import { fail, ok, TResult } from '@common/types';
 import { diffInbounds } from '@common/utils/inbounds';
@@ -135,19 +136,31 @@ export class ConfigProfileService {
 
     public async createConfigProfile(
         name: string,
-        config: object,
+        config?: object,
+        configYaml?: string,
     ): Promise<TResult<GetConfigProfileByUuidResponseModel>> {
+        let input: IResolvedConfigInput | null;
+        try {
+            input = resolveConfigInput(config, configYaml);
+        } catch (error) {
+            return fail(ERRORS.CONFIG_VALIDATION_ERROR.withMessage((error as Error).message));
+        }
+        if (!input) {
+            return fail(ERRORS.CONFIG_VALIDATION_ERROR.withMessage('config or configYaml is required'));
+        }
+
         try {
             if (name === 'Default-Profile') {
                 return fail(ERRORS.RESERVED_CONFIG_PROFILE_NAME);
             }
 
-            const validatedConfig = new XRayConfig(config);
+            const validatedConfig = new XRayConfig(input.config);
             const sortedConfig = validatedConfig.getSortedConfig();
 
             const profileEntity = new ConfigProfileEntity({
                 name,
                 config: sortedConfig as object,
+                configYaml: input.configYaml,
             });
 
             const inbounds = validatedConfig.getAllInbounds();
@@ -195,7 +208,15 @@ export class ConfigProfileService {
         uuid: string,
         name?: string,
         config?: object,
+        configYaml?: string,
     ): Promise<TResult<GetConfigProfileByUuidResponseModel>> {
+        let input: IResolvedConfigInput | null;
+        try {
+            input = resolveConfigInput(config, configYaml);
+        } catch (error) {
+            return fail(ERRORS.CONFIG_VALIDATION_ERROR.withMessage((error as Error).message));
+        }
+
         try {
             const existingConfigProfile =
                 await this.configProfileRepository.getConfigProfileByUUID(uuid);
@@ -204,13 +225,13 @@ export class ConfigProfileService {
                 return fail(ERRORS.CONFIG_PROFILE_NOT_FOUND);
             }
 
-            if (!name && !config) {
+            if (!name && !input) {
                 return fail(ERRORS.NAME_OR_CONFIG_REQUIRED);
             }
 
-            await this.updateConfigProfileTransactional(existingConfigProfile, uuid, name, config);
+            await this.updateConfigProfileTransactional(existingConfigProfile, uuid, name, input);
 
-            if (config) {
+            if (input) {
                 // No need for now
                 // await this.commandBus.execute(new SyncActiveProfileCommand());
 
@@ -259,17 +280,17 @@ export class ConfigProfileService {
         existingConfigProfile: ConfigProfileWithInboundsAndNodesEntity,
         uuid: string,
         name?: string,
-        config?: object,
+        input?: IResolvedConfigInput | null,
     ): Promise<boolean> {
         const configProfileEntity = new ConfigProfileEntity({
             uuid,
             name,
         });
 
-        if (config) {
+        if (input) {
             const existingInbounds = existingConfigProfile.inbounds;
 
-            const validatedConfig = new XRayConfig(config);
+            const validatedConfig = new XRayConfig(input.config);
 
             validatedConfig.cleanInboundClients(false);
             validatedConfig.fixIncorrectServerNames();
@@ -294,6 +315,7 @@ export class ConfigProfileService {
             await this.syncInbounds(existingInbounds, inboundsEntities);
 
             configProfileEntity.config = sortedConfig as object;
+            configProfileEntity.configYaml = input.configYaml;
         }
 
         await this.configProfileRepository.update(configProfileEntity);

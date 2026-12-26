@@ -8,6 +8,7 @@ export const ConfigProfileSchema = z.object({
     name: z.string(),
     tags: z.array(z.string()),
     config: z.unknown(),
+    configYaml: z.string().nullable(),
     inbounds: z.array(ConfigProfileInboundsSchema),
     nodes: z.array(
         z.object({

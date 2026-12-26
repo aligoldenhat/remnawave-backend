@@ -7,6 +7,7 @@ export class GetConfigProfileByUuidResponseModel {
     public readonly name: string;
     public readonly tags: string[];
     public readonly config: object;
+    public readonly configYaml: string | null;
     public readonly inbounds: ConfigProfileInboundEntity[];
     public readonly nodes: {
         uuid: string;
@@ -23,6 +24,7 @@ export class GetConfigProfileByUuidResponseModel {
         this.name = entity.name;
         this.tags = entity.tags;
         this.config = entity.config as object;
+        this.configYaml = entity.configYaml ?? null;
         this.inbounds = entity.inbounds;
         this.nodes = entity.nodes;
 
